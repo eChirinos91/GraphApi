@@ -1,0 +1,359 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Graph API - Gestión de Árbol de Nodos",
+        "description": "API REST para gestionar un árbol jerárquico de nodos con soporte para traducción de títulos y zonas horarias",
+        "contact": {
+            "email": "soporte@graphapi.com"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "https://graphapi.plugnova.info",
+            "description": "Servidor de Producción"
+        },
+        {
+            "url": "http://localhost:8000",
+            "description": "Servidor Local (Desarrollo)"
+        }
+    ],
+    "paths": {
+        "/api/nodes": {
+            "get": {
+                "tags": [
+                    "Nodos"
+                ],
+                "summary": "Listar todos los nodos raíz",
+                "description": "Obtiene todos los nodos que no tienen padre (nodos raíz)",
+                "operationId": "getNodes",
+                "parameters": [
+                    {
+                        "name": "Accept-Language",
+                        "in": "header",
+                        "description": "Código de idioma ISO 639-1 (ej: es, en, fr)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "es"
+                        }
+                    },
+                    {
+                        "name": "timezone",
+                        "in": "query",
+                        "description": "Zona horaria para el campo created_at (ej: America/New_York, Europe/Madrid)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "America/New_York"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista de nodos raíz obtenida exitosamente"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Nodos"
+                ],
+                "summary": "Crear un nuevo nodo",
+                "description": "Crea un nuevo nodo en el árbol. El título se genera automáticamente basado en el ID.",
+                "operationId": "createNode",
+                "parameters": [
+                    {
+                        "name": "Accept-Language",
+                        "in": "header",
+                        "description": "Código de idioma ISO 639-1 para el título (ej: es, en, fr)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "es"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "parent_id": {
+                                        "description": "ID del nodo padre (null para nodo raíz)",
+                                        "type": "integer",
+                                        "example": 1,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Nodo creado exitosamente"
+                    },
+                    "422": {
+                        "description": "Error de validación",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error de validación"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/nodes/{id}": {
+            "get": {
+                "tags": [
+                    "Nodos"
+                ],
+                "summary": "Obtener un nodo por ID",
+                "description": "Obtiene la información de un nodo específico por su ID",
+                "operationId": "getNodeById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID del nodo",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "Accept-Language",
+                        "in": "header",
+                        "description": "Código de idioma ISO 639-1 (ej: es, en, fr)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "es"
+                        }
+                    },
+                    {
+                        "name": "timezone",
+                        "in": "query",
+                        "description": "Zona horaria para el campo created_at",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "America/New_York"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Nodo encontrado"
+                    },
+                    "404": {
+                        "description": "Nodo no encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Nodo no encontrado"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Nodos"
+                ],
+                "summary": "Eliminar un nodo",
+                "description": "Elimina un nodo del árbol. Solo se pueden eliminar nodos que no tengan hijos.",
+                "operationId": "deleteNode",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID del nodo a eliminar",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Nodo eliminado exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Nodo eliminado exitosamente"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nodo no encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Nodo no encontrado"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "El nodo tiene hijos y no puede ser eliminado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No se puede eliminar el nodo porque tiene nodos hijos"
+                                        },
+                                        "error": {
+                                            "type": "string",
+                                            "example": "NODE_HAS_CHILDREN"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/nodes/{id}/children": {
+            "get": {
+                "tags": [
+                    "Nodos"
+                ],
+                "summary": "Listar hijos de un nodo",
+                "description": "Obtiene los nodos hijos de un nodo específico con profundidad opcional",
+                "operationId": "getNodeChildren",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID del nodo padre",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "depth",
+                        "in": "query",
+                        "description": "Profundidad de la jerarquía (1 = solo hijos directos, >1 = incluir descendientes)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "Accept-Language",
+                        "in": "header",
+                        "description": "Código de idioma ISO 639-1 (ej: es, en, fr)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "es"
+                        }
+                    },
+                    {
+                        "name": "timezone",
+                        "in": "query",
+                        "description": "Zona horaria para el campo created_at",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "America/New_York"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista de nodos hijos obtenida exitosamente"
+                    },
+                    "404": {
+                        "description": "Nodo padre no encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Nodo no encontrado"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Nodos",
+            "description": "Endpoints para gestionar nodos del árbol"
+        }
+    ]
+}
